@@ -1,0 +1,86 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'maven-publish'
+}
+
+repositories {
+    maven {
+        name = "DevAuth"
+        url = uri("https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1")
+    }
+    maven {
+        name = "Hypixel"
+        url = uri("https://repo.hypixel.net/repository/Hypixel/")
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = uri("https://api.modrinth.com/maven")
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"snotscounter" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+
+    runs {
+        remove(named("server"))
+    }
+
+    log4jConfigs.from(rootDir.toPath().resolve("log4j.xml"))
+}
+
+dependencies {
+	// To change the versions see the gradle.properties file
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    runtimeOnly "me.djtheredstoner:DevAuth-fabric:${project.devauth_version}"
+
+    implementation("net.hypixel:mod-api:${project.hypixel_mod_api_version}")
+    def hypixelModApiBuildDependency = "maven.modrinth:hypixel-mod-api:${project.hypixel_mod_api_build_version}"
+    implementation(hypixelModApiBuildDependency)
+    include(hypixelModApiBuildDependency)
+
+    // required for Hypixel Mod API
+    runtimeOnly "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
+
+	from("LICENSE") {
+		rename { "${it}_$projectName"}
+	}
+}

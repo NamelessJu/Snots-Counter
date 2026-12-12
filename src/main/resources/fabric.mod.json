@@ -1,0 +1,32 @@
+{
+	"schemaVersion": 1,
+	"id": "snotscounter",
+	"version": "${version}",
+	"name": "Snots Counter",
+	"description": "*sniffles*",
+	"authors": [
+		"NamelessJu"
+	],
+	"contact": {
+	},
+	"license": "ARR",
+	"icon": "assets/snotscounter/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"namelessju.snotscounter.client.SnotsCounterClient"
+		]
+	},
+	"mixins": [
+		{
+			"config": "snotscounter.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"hypixel-mod-api": "*"
+	}
+}

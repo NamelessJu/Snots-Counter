@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "namelessju.snotscounter.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+        "ChatListenerMixin",
+        "HudMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
