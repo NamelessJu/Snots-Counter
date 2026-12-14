@@ -30,12 +30,12 @@ public class HudOverlay
     public void update()
     {
         PersistentData data = mod.persistentData;
-        totalTriesText = Component.literal("Sniffles Tries: " + SnotsCounterClient.formatInt(data.snifflesTries)).withColor(TextColor.GREEN);
+        totalTriesText = Component.literal("Sniffles Tries: " + SnotsCounterClient.formatNumber(data.snifflesTries, 0)).withColor(TextColor.GREEN);
         triesSinceLastFishText = Component.empty().withColor(TextColor.GRAY)
             .append("(Since Last Fish: ")
             .append(
                 data.snifflesTriesAtLastFish > 0
-                    ? Component.literal(SnotsCounterClient.formatInt(data.snifflesTries - data.snifflesTriesAtLastFish))
+                    ? Component.literal(SnotsCounterClient.formatNumber(data.snifflesTries - data.snifflesTriesAtLastFish, 0))
                     : Component.literal("?").setStyle(Style.EMPTY.withObfuscated(true))
             )
             .append(")");
@@ -46,7 +46,7 @@ public class HudOverlay
                 "(Current Progress: " + mod.getCurrentSnifflesCount() + "/15)"
             ).withColor(mod.getCurrentSnifflesCount() >= 15 ? TextColor.GREEN : TextColor.GRAY);
         highestSingleSnifflesStreakText = Component.literal(
-                "Max. Singles Streak: " + SnotsCounterClient.formatInt(data.highestSingleSnifflesStreak)
+                "Max. Singles Streak: " + SnotsCounterClient.formatNumber(data.highestSingleSnifflesStreak, 0)
             ).withColor(TextColor.GRAY);
     }
 

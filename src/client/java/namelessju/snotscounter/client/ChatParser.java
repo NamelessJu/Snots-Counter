@@ -34,17 +34,10 @@ public class ChatParser
         {
             snifflesCount = StringUtils.countMatches(npcMessageContent, "*sniffles*");
             if (snifflesCount <= 0) return;
-            if (snifflesCount == 1)
-            {
-                mod.addSnifflesTry();
-                singleSnifflesStreak ++;
-            }
-            else
-            {
-                singleSnifflesStreak = 0;
-            }
+            if (snifflesCount == 1) singleSnifflesStreak ++;
+            else singleSnifflesStreak = 0;
         }
 
-        mod.updateStreaks(singleSnifflesStreak, snifflesCount);
+        mod.sniffle(singleSnifflesStreak, snifflesCount);
     }
 }

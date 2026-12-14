@@ -5,6 +5,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,6 +25,26 @@ public class SnotsCounterClient implements ClientModInitializer
         return instance;
     }
 
+    public static void sendChatMessage(Component content)
+    {
+        sendChatMessage(content, false);
+    }
+
+    public static void sendChatMessage(Component content, boolean subtle)
+    {
+        //noinspection DataFlowIssue
+        Minecraft.getInstance().gui.chatListener().handleSystemMessage(
+            Component.empty().withStyle(subtle ? Style.EMPTY.withColor(TextColor.DARK_GRAY).withItalic(true) : Style.EMPTY)
+                .append(Component.empty().withColor(subtle ? null : TextColor.GRAY)
+                    .append("[")
+                    .append(Component.literal("Snots Counter").withColor(subtle ? null : TextColor.GREEN))
+                    .append("] ")
+                )
+                .append(content),
+            true
+        );
+    }
+
 
     public final PersistentData persistentData = new PersistentData(FabricLoader.getInstance().getConfigDir());
     public final PlayerLocationHandler playerLocationHandler = new PlayerLocationHandler();
@@ -31,6 +52,7 @@ public class SnotsCounterClient implements ClientModInitializer
     private final HudOverlay hudOverlay = new HudOverlay(this);
 
     private int currentSnifflesCount = 0;
+    private long lastSniffleTimestamp = -1L;
 
     public SnotsCounterClient()
     {
@@ -71,15 +93,12 @@ public class SnotsCounterClient implements ClientModInitializer
         }
     }
 
-    public void addSnifflesTry()
+    public void sniffle(int currentSingleSnifflesStreak, int currentSnifflesCount)
     {
-        persistentData.snifflesTries ++;
-        persistentData.save();
-        hudOverlay.update();
-    }
+        long now = System.currentTimeMillis();
 
-    public void updateStreaks(int currentSingleSnifflesStreak, int currentSnifflesCount)
-    {
+        if (currentSingleSnifflesStreak >= 1) persistentData.snifflesTries ++;
+
         if (currentSingleSnifflesStreak > persistentData.highestSingleSnifflesStreak)
         {
             persistentData.highestSingleSnifflesStreak = currentSingleSnifflesStreak;
@@ -89,29 +108,34 @@ public class SnotsCounterClient implements ClientModInitializer
         {
             persistentData.highestSniffles = currentSnifflesCount;
         }
+
         persistentData.save();
         hudOverlay.update();
+
+        if (currentSnifflesCount >= 2 && System.getProperty("snotsCounterShowTimeBetweenSniffles") != null && lastSniffleTimestamp >= 0L)
+        {
+            sendChatMessage(
+                Component.literal(
+                    "Sniffled " + formatNumber((now - lastSniffleTimestamp) / 1000D, 2) + "s after previous sniffle"
+                ),
+                true
+            );
+        }
+
+        lastSniffleTimestamp = now;
     }
 
     public void achoo()
     {
-        Minecraft.getInstance().gui.chatListener().handleSystemMessage(
-            Component.empty()
-                .append(Component.empty().withColor(TextColor.GRAY)
-                    .append("[")
-                    .append(Component.literal("Snots Counter").withColor(TextColor.GREEN))
-                    .append("] ")
-                )
-                .append(Component.literal("Booger the Fish").withColor(TextColor.RED))
-                .append(
-                    Component.literal(
-                            " dropped after "
-                            + formatInt(persistentData.snifflesTries - persistentData.snifflesTriesAtLastFish)
-                            + " tries"
-                        )
-                        .withColor(TextColor.YELLOW)
-                ),
-            true
+        sendChatMessage(Component.empty()
+            .append(Component.literal("Booger the Fish").withColor(TextColor.RED))
+            .append(
+                Component.literal(
+                " dropped after "
+                    + formatNumber(persistentData.snifflesTries - persistentData.snifflesTriesAtLastFish, 0)
+                    + " tries"
+                ).withColor(TextColor.YELLOW)
+            )
         );
 
         persistentData.snifflesTriesAtLastFish = persistentData.snifflesTries;
@@ -120,14 +144,14 @@ public class SnotsCounterClient implements ClientModInitializer
     }
 
 
-    public static String formatInt(int value)
+    public static String formatNumber(double value, int fractionDigits)
     {
         DecimalFormatSymbols decimalSymbols = new DecimalFormatSymbols();
         decimalSymbols.setDecimalSeparator('.');
         decimalSymbols.setGroupingSeparator(',');
         DecimalFormat decimalFormat = new DecimalFormat("#,###.#", decimalSymbols);
-        decimalFormat.setMinimumFractionDigits(0);
-        decimalFormat.setMaximumFractionDigits(0);
+        decimalFormat.setMinimumFractionDigits(fractionDigits);
+        decimalFormat.setMaximumFractionDigits(fractionDigits);
         decimalFormat.setRoundingMode(RoundingMode.HALF_UP);
         return decimalFormat.format(value);
     }
