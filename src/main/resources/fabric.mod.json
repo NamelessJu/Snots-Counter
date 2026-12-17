@@ -9,7 +9,7 @@
 	],
 	"contact": {
 	},
-	"license": "ARR",
+	"license": "MIT",
 	"icon": "assets/snotscounter/icon.png",
 	"environment": "client",
 	"entrypoints": {
